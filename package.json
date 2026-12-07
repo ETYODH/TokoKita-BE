@@ -1,0 +1,42 @@
+{
+  "name": "tokoku",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "scripts": {
+     "dev": "nodemon --watch src --ext ts --exec tsx src/server.ts",
+     "start": "tsx src/server.ts",
+     "typecheck": "tsc --noEmit",
+     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Backend TokoKita",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "midtrans-client": "^1.4.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.24.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/midtrans-client": "^1.4.0",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.6",
+    "drizzle-kit": "^0.31.11",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}
