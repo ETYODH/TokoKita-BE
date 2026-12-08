@@ -1,9 +1,9 @@
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import { db } from "../config/db.js";
 import { transaksi, detailTransaksi, produk } from "../config/schema.js";
 import { eq, desc } from "drizzle-orm";
 import { snap, core } from "../config/midtrans.js";
-import { AuthRequest } from "../middleware/auth.middleware.js";
+import type { AuthRequest } from "../middleware/auth.middleware.js";
 
 export const createTransaksi = async (req: Request, res: Response) => {
   try {

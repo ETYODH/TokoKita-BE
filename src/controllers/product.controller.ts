@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import { db } from "../config/db.js";
 import { produk } from "../config/schema.js";
 import { eq } from "drizzle-orm";

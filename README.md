@@ -69,4 +69,5 @@ Catatan Vercel:
 
 - Folder `public/` disajikan oleh CDN, jadi gambar lama di `public/uploads` tetap tampil.
 - Filesystem function **read-only** kecuali `/tmp`. Upload baru saat production ditulis ke `/tmp` sehingga bersifat sementara. Untuk penyimpanan permanen, gunakan object storage (mis. Cloudinary atau Vercel Blob) dan simpan URL-nya di kolom `gambar`.
+- Vercel membatasi ukuran body request sekitar **4.5 MB**. Untuk foto produk yang lebih besar, kompres dulu di aplikasi sebelum upload.
 - Koneksi SSL database memakai `DB_SSL_CA` → `certs/ca.pem` → CA bawaan di `src/config/ca.ts`, jadi tidak gagal saat deploy.
