@@ -13,6 +13,9 @@
   "author": "",
   "license": "ISC",
   "description": "Backend TokoKita",
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
     "bcryptjs": "^3.0.3",

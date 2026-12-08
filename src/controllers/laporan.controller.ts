@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { db } from "../config/db";
-import { transaksi } from "../config/schema";
+import { db } from "../config/db.js";
+import { transaksi } from "../config/schema.js";
 import { sql } from "drizzle-orm";
 
 export const getDailyReport = async (req: Request, res: Response) => {

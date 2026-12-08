@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { getDailyReport } from "../controllers/laporan.controller";
-import { authenticateToken } from "../middleware/auth.middleware";
-import { requireRole } from "../middleware/role.middleware";
+import { getDailyReport } from "../controllers/laporan.controller.js";
+import { authenticateToken } from "../middleware/auth.middleware.js";
+import { requireRole } from "../middleware/role.middleware.js";
 
 const router = Router();
 

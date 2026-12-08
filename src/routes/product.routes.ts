@@ -5,10 +5,10 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
-} from "../controllers/product.controller";
-import { authenticateToken } from "../middleware/auth.middleware";
-import { requireRole } from "../middleware/role.middleware";
-import { upload } from "../middleware/upload.middleware";
+} from "../controllers/product.controller.js";
+import { authenticateToken } from "../middleware/auth.middleware.js";
+import { requireRole } from "../middleware/role.middleware.js";
+import { upload } from "../middleware/upload.middleware.js";
 
 const router = Router();
 

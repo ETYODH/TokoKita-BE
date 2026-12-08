@@ -1,31 +1,38 @@
 import { Request, Response } from "express";
-import { db } from "../config/db";
-import { transaksi, detailTransaksi, produk } from "../config/schema";
+import { db } from "../config/db.js";
+import { transaksi, detailTransaksi, produk } from "../config/schema.js";
 import { eq, desc } from "drizzle-orm";
-import { snap, core } from '../config/midtrans'; 
-import { AuthRequest } from "../middleware/auth.middleware";
+import { snap, core } from "../config/midtrans.js";
+import { AuthRequest } from "../middleware/auth.middleware.js";
 
 export const createTransaksi = async (req: Request, res: Response) => {
   try {
-    const { items, userId, namaPembeli, alamat, email } = req.body; 
-    
-    if (!items || items.length === 0) {
+    const { items, userId, namaPembeli, alamat, email } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ message: "Keranjang belanja kosong" });
     }
 
     let totalHarga = 0;
-    const detailItems = [];
+    const detailItems: { produkId: number; jumlah: number; subtotal: number }[] = [];
 
     for (const item of items) {
-      const prod = await db.select().from(produk).where(eq(produk.id, item.produkId));
-      if (prod.length === 0) return res.status(404).json({ message: "Produk tidak ditemukan" });
-      if (prod[0].stok < item.jumlah) return res.status(400).json({ message: `Stok ${prod[0].namaProduk} habis!` });
+      const produkId = Number(item?.produkId);
+      const jumlah = Number(item?.jumlah);
 
-      const subtotal = prod[0].harga * item.jumlah;
+      if (!Number.isInteger(produkId) || !Number.isInteger(jumlah) || jumlah <= 0) {
+        return res.status(400).json({ message: "Data item transaksi tidak valid" });
+      }
+
+      const prod = await db.select().from(produk).where(eq(produk.id, produkId));
+      if (prod.length === 0) return res.status(404).json({ message: "Produk tidak ditemukan" });
+      if (prod[0].stok < jumlah) return res.status(400).json({ message: `Stok ${prod[0].namaProduk} habis!` });
+
+      const subtotal = prod[0].harga * jumlah;
       totalHarga += subtotal;
 
-      detailItems.push({ produkId: item.produkId, jumlah: item.jumlah, subtotal });
-      await db.update(produk).set({ stok: prod[0].stok - item.jumlah }).where(eq(produk.id, item.produkId));
+      detailItems.push({ produkId, jumlah, subtotal });
+      await db.update(produk).set({ stok: prod[0].stok - jumlah }).where(eq(produk.id, produkId));
     }
 
     const [newTx] = await db.insert(transaksi).values({
@@ -41,11 +48,13 @@ export const createTransaksi = async (req: Request, res: Response) => {
       await db.insert(detailTransaksi).values({ transaksiId: newTx.insertId, ...detail });
     }
 
-    res.status(201).json({ 
-      message: "Transaksi berhasil", 
-      transaksiId: newTx.insertId, 
+    res.status(201).json({
+      message: "Transaksi berhasil",
+      transaksiId: newTx.insertId,
       totalHarga,
-      namaPembeli, email, alamat 
+      namaPembeli,
+      email,
+      alamat,
     });
   } catch (error: any) {
     res.status(500).json({ message: "Gagal membuat transaksi", error: error.message });
@@ -66,17 +75,21 @@ export const getAllTransaksi = async (req: Request, res: Response) => {
 
 export const createMidtransToken = async (req: Request, res: Response) => {
   try {
-    const { orderId, grossAmount } = req.body; 
+    const { orderId, grossAmount } = req.body;
+
+    if (!orderId || grossAmount === undefined) {
+      return res.status(400).json({ message: "orderId dan grossAmount wajib diisi." });
+    }
 
     const parameter = {
       transaction_details: {
         order_id: orderId,
-        gross_amount: grossAmount,
+        gross_amount: Number(grossAmount),
       },
     };
 
     const transaction = await snap.createTransaction(parameter);
-    
+
     res.status(201).json({
       token: transaction.token,
       redirect_url: transaction.redirect_url, // Ini URL yang akan dibuka di Flutter

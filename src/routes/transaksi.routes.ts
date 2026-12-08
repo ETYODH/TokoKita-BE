@@ -5,9 +5,9 @@ import {
   getTransaksiSaya,
   getMidtransStatus,
   createMidtransToken // <-- Import fungsi baru
-} from "../controllers/transaksi.controller";
-import { authenticateToken } from "../middleware/auth.middleware";
-import { requireRole } from "../middleware/role.middleware";
+} from "../controllers/transaksi.controller.js";
+import { authenticateToken } from "../middleware/auth.middleware.js";
+import { requireRole } from "../middleware/role.middleware.js";
 
 const router = Router();
 

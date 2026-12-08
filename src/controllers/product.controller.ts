@@ -1,7 +1,8 @@
 import { Request, Response } from "express";
-import { db } from "../config/db";
-import { produk } from "../config/schema";
+import { db } from "../config/db.js";
+import { produk } from "../config/schema.js";
 import { eq } from "drizzle-orm";
+import { toPublicUploadUrl } from "../config/uploads.js";
 
 export const getAllProducts = async (req: Request, res: Response) => {
   try {
@@ -15,6 +16,10 @@ export const getAllProducts = async (req: Request, res: Response) => {
 export const getProductById = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ message: "ID produk tidak valid" });
+    }
+
     const data = await db.select().from(produk).where(eq(produk.id, id));
     if (data.length === 0) return res.status(404).json({ message: "Produk tidak ditemukan" });
     res.json(data[0]);
@@ -26,14 +31,28 @@ export const getProductById = async (req: Request, res: Response) => {
 export const createProduct = async (req: Request, res: Response) => {
   try {
     const { namaProduk, harga, stok, deskripsi, kategoriId } = req.body;
-    const gambar = req.file ? `/uploads/${req.file.filename}` : null;
+    const gambar = req.file ? toPublicUploadUrl(req.file.filename) : null;
+
+    if (!namaProduk || harga === undefined || kategoriId === undefined) {
+      return res
+        .status(400)
+        .json({ message: "Nama produk, harga, dan kategori wajib diisi." });
+    }
+
+    const hargaNumber = Number(harga);
+    const stokNumber = Number(stok ?? 0);
+    const kategoriIdNumber = Number(kategoriId);
+
+    if (!Number.isFinite(hargaNumber) || !Number.isFinite(stokNumber) || !Number.isInteger(kategoriIdNumber)) {
+      return res.status(400).json({ message: "Harga, stok, atau kategori tidak valid." });
+    }
 
     await db.insert(produk).values({
       namaProduk,
-      harga: Number(harga),
-      stok: Number(stok),
-      deskripsi,
-      kategoriId: Number(kategoriId),
+      harga: hargaNumber,
+      stok: stokNumber,
+      deskripsi: deskripsi ?? null,
+      kategoriId: kategoriIdNumber,
       gambar,
     });
 
@@ -46,8 +65,12 @@ export const createProduct = async (req: Request, res: Response) => {
 export const updateProduct = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ message: "ID produk tidak valid" });
+    }
+
     const { namaProduk, harga, stok, deskripsi, kategoriId } = req.body;
-    
+
     const updateData: any = {
       namaProduk,
       harga: Number(harga),
@@ -56,8 +79,22 @@ export const updateProduct = async (req: Request, res: Response) => {
       kategoriId: Number(kategoriId),
     };
 
+    if (!namaProduk || harga === undefined || kategoriId === undefined) {
+      return res
+        .status(400)
+        .json({ message: "Nama produk, harga, dan kategori wajib diisi." });
+    }
+
+    if (
+      !Number.isFinite(updateData.harga) ||
+      !Number.isFinite(updateData.stok) ||
+      !Number.isInteger(updateData.kategoriId)
+    ) {
+      return res.status(400).json({ message: "Harga, stok, atau kategori tidak valid." });
+    }
+
     if (req.file) {
-      updateData.gambar = `/uploads/${req.file.filename}`;
+      updateData.gambar = toPublicUploadUrl(req.file.filename);
     }
 
     await db.update(produk).set(updateData).where(eq(produk.id, id));
@@ -70,6 +107,10 @@ export const updateProduct = async (req: Request, res: Response) => {
 export const deleteProduct = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ message: "ID produk tidak valid" });
+    }
+
     await db.delete(produk).where(eq(produk.id, id));
     res.json({ message: "Produk berhasil dihapus" });
   } catch (error: any) {

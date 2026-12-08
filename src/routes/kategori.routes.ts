@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { getKategori, createKategori, updateKategori } from "../controllers/kategori.controller";
-import { authenticateToken } from "../middleware/auth.middleware";
-import { requireRole } from "../middleware/role.middleware";
+import { getKategori, createKategori, updateKategori } from "../controllers/kategori.controller.js";
+import { authenticateToken } from "../middleware/auth.middleware.js";
+import { requireRole } from "../middleware/role.middleware.js";
 
 const router = Router();
 
