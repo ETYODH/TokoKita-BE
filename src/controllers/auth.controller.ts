@@ -26,6 +26,35 @@ export const register = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Role tidak valid." });
     }
 
+    // Akun staff hanya boleh dibuat oleh admin yang sudah login. Registrasi
+    // publik dibatasi untuk pembeli agar tidak ada yang bisa membuat akun
+    // kasir/admin sendiri lalu menyetujui pesanan.
+    if (role !== "pembeli") {
+      const authHeader = req.headers["authorization"];
+      const token = authHeader && authHeader.split(" ")[1];
+      if (!token) {
+        return res
+          .status(403)
+          .json({ message: "Hanya admin yang dapat membuat akun staff." });
+      }
+
+      try {
+        const decoded = jwt.verify(
+          token,
+          process.env.JWT_SECRET || "secret",
+        ) as any;
+        if (decoded?.role !== "admin") {
+          return res
+            .status(403)
+            .json({ message: "Hanya admin yang dapat membuat akun staff." });
+        }
+      } catch {
+        return res
+          .status(403)
+          .json({ message: "Token admin tidak valid atau kadaluwarsa." });
+      }
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
     await db.insert(users).values({
       username: username.trim(),
